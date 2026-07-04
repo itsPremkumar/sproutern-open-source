@@ -1,17 +1,27 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
-import { adminDb } from '@/lib/firebase-admin'; // Using adminDb to fetch user email
+import { adminDb } from '@/lib/firebase-admin';
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-  },
-  tls: {
-    rejectUnauthorized: false,
-  },
-});
+let transporter: nodemailer.Transporter | null = null;
+
+function getTransporter(): nodemailer.Transporter | null {
+  if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
+    return null;
+  }
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
+      },
+      tls: {
+        rejectUnauthorized: false,
+      },
+    });
+  }
+  return transporter;
+}
 
 export async function POST(request: Request) {
   try {
@@ -47,6 +57,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // Ensure email service is configured
+    const mailTransporter = getTransporter();
+    if (!mailTransporter) {
+      return NextResponse.json(
+        { success: false, message: 'Email service not configured.' },
+        { status: 503 },
+      );
+    }
+
     // Fetch startup's email from Firestore
     const startupDoc = await adminDb
       .collection('users')
@@ -72,9 +91,9 @@ export async function POST(request: Request) {
     }
 
     const mailOptions = {
-      from: `"${process.env.MAIL_FROM_NAME}" <${process.env.MAIL_USER}>`,
+      from: `"${process.env.MAIL_FROM_NAME || 'Sproutern'}" <${process.env.MAIL_USER}>`,
       to: startupEmail,
-      subject: `🎉 New Application for Your Internship: ${jobTitle} at ${companyName}`,
+      subject: `New Application for Your Internship: ${jobTitle} at ${companyName}`,
       html: `
                 <p>Dear Startup,</p>
                 <p>Good news! A student has applied for your internship posting:</p>
@@ -88,10 +107,10 @@ export async function POST(request: Request) {
             `,
     };
 
-    await transporter.sendMail(mailOptions);
+    await mailTransporter.sendMail(mailOptions);
 
     console.log(
-      `✅ Application notification sent to ${startupEmail} for internship ${internshipId}`,
+      `Application notification sent to ${startupEmail} for internship ${internshipId}`,
     );
     return NextResponse.json({
       success: true,

@@ -51,17 +51,26 @@ import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { storeOtp } from '@/lib/otp';
 
-// Email transporter
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-  },
-  tls: {
-    rejectUnauthorized: false,
-  },
-});
+let transporter: nodemailer.Transporter | null = null;
+
+function getTransporter(): nodemailer.Transporter | null {
+  if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
+    return null;
+  }
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
+      },
+      tls: {
+        rejectUnauthorized: false,
+      },
+    });
+  }
+  return transporter;
+}
 
 // Generate a 6-digit OTP
 function generateOTP(): string {
@@ -102,15 +111,23 @@ export async function POST(request: Request) {
         `;
 
     // Send email
-    await transporter.sendMail({
-      from: `"${process.env.MAIL_FROM_NAME}" <${process.env.MAIL_USER}>`,
+    const mailTransporter = getTransporter();
+    if (!mailTransporter) {
+      return NextResponse.json(
+        { success: false, message: 'Email service not configured.' },
+        { status: 503 },
+      );
+    }
+
+    await mailTransporter.sendMail({
+      from: `"${process.env.MAIL_FROM_NAME || 'Sproutern'}" <${process.env.MAIL_USER}>`,
       to: email,
-      subject: '🔐 Welcome to Sproutern – Your OTP Code',
+      subject: 'Welcome to Sproutern - Your OTP Code',
       text: `Welcome to Sproutern!\n\nYour OTP is: ${otp}\nIt expires in ${expiryMinutes} minutes.\n\nIf you did not request this, please ignore this email.`,
       html: htmlContent,
     });
 
-    console.log(`✅ OTP sent to ${email}: ${otp}`);
+    console.log(`OTP sent to ${email}: ${otp}`);
     return NextResponse.json({
       success: true,
       message: 'OTP sent successfully.',

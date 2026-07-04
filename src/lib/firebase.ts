@@ -8,27 +8,27 @@ import {
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import { getAnalytics, type Analytics, isSupported } from 'firebase/analytics';
 
-// console.log('API Key:', process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
-
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY!,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN!,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID!,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET!,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID!,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID!,
-  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID!,
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'AIzaSy00000000000000000000000000000000000',
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'placeholder.firebaseapp.com',
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'placeholder',
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'placeholder.appspot.com',
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || '000000000000',
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || '1:000000000000:web:0000000000000000000000',
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || 'G-XXXXXXXXXX',
 };
 
-function getClientApp() {
-  // In the build environment, Firebase App Hosting provides the config as a JSON string.
+function getClientApp(): FirebaseApp {
   if (process.env.FIREBASE_WEBAPP_CONFIG) {
-    return initializeApp(JSON.parse(process.env.FIREBASE_WEBAPP_CONFIG));
+    try {
+      return initializeApp(JSON.parse(process.env.FIREBASE_WEBAPP_CONFIG));
+    } catch (e) {
+      console.warn('Invalid FIREBASE_WEBAPP_CONFIG, using fallback:', e);
+    }
   }
-  // For local development, it will fall back to your .env.local variables
   return initializeApp(firebaseConfig);
 }
-// More robust initialization for Next.js
+
 const app: FirebaseApp = getApps().length ? getApp() : getClientApp();
 const auth: Auth = getAuth(app);
 const db: Firestore = getFirestore(app);
