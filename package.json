@@ -1,7 +1,33 @@
 {
-  "name": "nextn",
+  "name": "sproutern",
   "version": "5.6.8",
-  "private": true,
+  "description": "AI-powered open-source career platform for students and freshers. 200+ tools, 180+ games, AI resume builder, interview prep, and career roadmaps.",
+  "keywords": [
+    "career-platform",
+    "resume-builder",
+    "interview-preparation",
+    "students",
+    "freshers",
+    "jobs",
+    "internships",
+    "nextjs",
+    "firebase",
+    "genkit-ai",
+    "open-source",
+    "education",
+    "career-tools",
+    "seo"
+  ],
+  "private": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/itsPremkumar/sproutern-open-source.git"
+  },
+  "homepage": "https://www.sproutern.com",
+  "bugs": {
+    "url": "https://github.com/itsPremkumar/sproutern-open-source/issues"
+  },
   "scripts": {
     "dev": "cross-env NODE_OPTIONS='--max-old-space-size=8192' next dev --turbopack -p 9002",
     "dev:clean": "powershell -Command \"Remove-Item -Recurse -Force .next -ErrorAction SilentlyContinue\" && next dev",
